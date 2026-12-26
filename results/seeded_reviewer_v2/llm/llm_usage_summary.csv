@@ -1,0 +1,10 @@
+requested_model,condition,requests,input_tokens,output_tokens,estimated_cost_usd
+gpt-4.1-mini,adaptive,513,183387,3038,0.0782156
+gpt-4.1-mini,bayesian,503,188013,2998,0.080002
+gpt-4.1-mini,generalist,521,186106,3051,0.079324
+gpt-4o-mini,adaptive,286,112464,1441,0.0177342
+gpt-4o-mini,bayesian,662,250458,3512,0.0396759
+gpt-4o-mini,generalist,718,274814,3703,0.0434439
+gpt-5.4-nano,adaptive,532,193139,4433,0.04416905
+gpt-5.4-nano,bayesian,510,185260,4265,0.042383250000000004
+gpt-5.4-nano,generalist,613,230053,5022,0.052288100000000004

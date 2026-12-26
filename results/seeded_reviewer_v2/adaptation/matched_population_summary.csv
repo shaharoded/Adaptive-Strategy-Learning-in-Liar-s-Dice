@@ -1,0 +1,14 @@
+condition,games,wins,win_rate,slice
+adaptive,5600,5428,0.9692857142857143,all_28
+bayesian,5600,4928,0.88,all_28
+generalist,5600,5282,0.9432142857142857,all_28
+random_specialist,5600,5242,0.9360714285714286,all_28
+adaptive,4600,4430,0.9630434782608696,represented_23
+bayesian,4600,3928,0.8539130434782609,represented_23
+generalist,4600,4283,0.9310869565217391,represented_23
+oracle,4600,4442,0.9656521739130435,represented_23
+random_specialist,4600,4245,0.9228260869565217,represented_23
+adaptive,5400,5237,0.9698148148148148,excluding_generalist_self_type
+bayesian,5400,4860,0.9,excluding_generalist_self_type
+generalist,5400,5175,0.9583333333333334,excluding_generalist_self_type
+random_specialist,5400,5152,0.9540740740740741,excluding_generalist_self_type

@@ -85,6 +85,17 @@ class TestPPOEncoder(unittest.TestCase):
         self.assertEqual(encoder.history_buffer[0][1], 1.0)  # Both are bids
         self.assertEqual(encoder.history_buffer[1][1], 1.0)
 
+    def test_bid_probability_features_use_private_dice_and_public_counts(self):
+        encoder = HistoryObservationEncoder(total_dice=5, bid_probabilities=True)
+        encoder.add_event(player_id=1, action=BidAction(Bid(3, 2)), agent_id=0)
+        obs = encoder.encode({2: 2, 5: 1}, my_dice_count=3, opp_dice_count=1)
+        probabilities = obs[49:-1].reshape(10, 6)
+        self.assertEqual(encoder.shape, (110,))
+        self.assertAlmostEqual(probabilities[1, 1], 1.0)
+        self.assertAlmostEqual(probabilities[2, 1], 1 / 6)
+        self.assertAlmostEqual(probabilities[3, 1], 0.0)
+        self.assertAlmostEqual(obs[-1], 1 / 6)
+
 
 @unittest.skipUnless(PPO_AVAILABLE, "PPO dependencies not available")
 class TestPPOEnvironment(unittest.TestCase):
@@ -116,6 +127,38 @@ class TestPPOEnvironment(unittest.TestCase):
         self.assertEqual(obs.shape, self.env.observation_space.shape)
         self.assertIn('action_mask', info)
         self.assertTrue(info['action_mask'].sum() > 0, "Should have at least one valid action")
+
+    def test_match_seed_stream_is_reproducible_and_varies_between_resets(self):
+        def samples():
+            hands = []
+            seeds = []
+            for index in range(4):
+                self.env.reset(seed=1234 if index == 0 else None)
+                seeds.append(self.env.engine.config.rng_seed)
+                hands.append(tuple(tuple(p.private_dice) for p in self.env.engine.state.players))
+            return seeds, hands
+
+        first = samples()
+        second = samples()
+        self.assertEqual(first, second)
+        self.assertEqual(len(set(first[0])), 4)
+        self.assertGreater(len(set(first[1])), 1)
+
+    def test_action_mask_excludes_bids_above_remaining_dice(self):
+        self.env.reset(seed=1234)
+        self.env.rl_agent_dice = 1
+        self.env.opponent_dice = 2
+        self.env._start_new_round_with_dice_counts()
+        mask = self.env.get_action_mask()
+        self.assertTrue(mask[1:19].all())
+        self.assertFalse(mask[19:].any())
+
+    def test_true_bid_round_win_has_positive_reward(self):
+        self.env.reset(seed=1234)
+        self.env.engine.pop_events()
+        self.env.engine._emit({'type': 'RoundEnded', 'winner': self.env.rl_player_id,
+                              'was_true': True})
+        self.assertEqual(self.env._process_events_and_rewards(None), 1.0)
     
     def test_environment_step(self):
         """Test environment step with valid action."""

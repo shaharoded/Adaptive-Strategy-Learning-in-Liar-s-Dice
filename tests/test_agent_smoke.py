@@ -74,6 +74,26 @@ class TestAgentSmoke(unittest.TestCase):
             "config": GameConfig(dice_distribution=(2, 1), rng_seed=42)
         }
 
+    def test_mccfr_uses_updated_dice_counts_between_rounds(self):
+        from liars_dice.agents.nash_agent import NashCFRAgent
+        from liars_dice.core.engine import GameEngine
+
+        engine = GameEngine(self.config)
+        hand = (1,) * 5
+        policy = {
+            ((5, 5), self.faces): {(hand, None, None): {(1, 1): 1.0}},
+            ((5, 4), self.faces): {(hand, None, None): {(2, 1): 1.0}},
+        }
+        agent = NashCFRAgent(policy_dict=policy)
+        engine.start_new_round()
+        engine.state.players[0].private_dice = list(hand)
+        self.assertEqual(agent.choose_action(engine.get_view(0)).bid, Bid(1, 1))
+
+        engine.state.players[1].num_dice = 4
+        engine.start_new_round()
+        engine.state.players[0].private_dice = list(hand)
+        self.assertEqual(agent.choose_action(engine.get_view(0)).bid, Bid(2, 1))
+
     def test_all_agents_registered(self):
         """Verify that AGENT_MAP contains at least some agents."""
         self.assertGreater(len(AGENT_MAP), 0, "AGENT_MAP should have registered agents")

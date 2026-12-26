@@ -1,0 +1,9 @@
+opponent,baseline,difference,ci95_low,ci95_high
+gpt-4.1-mini,generalist,0.0,0.0,0.0
+gpt-4.1-mini,bayesian,0.12,0.04,0.22
+gpt-4o-mini,generalist,-0.08,-0.24,0.08
+gpt-4o-mini,bayesian,-0.14,-0.28,0.0
+gpt-5.4-nano,generalist,0.06,0.0,0.13999999999999999
+gpt-5.4-nano,bayesian,0.02,0.0,0.06
+all_models,generalist,-0.006666666666666665,-0.06,0.04666666666666667
+all_models,bayesian,-2.220446049250313e-18,-0.06,0.06

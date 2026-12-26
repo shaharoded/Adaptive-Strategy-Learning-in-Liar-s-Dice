@@ -41,8 +41,6 @@ class NashCFRAgent(Agent):
         # Cache for sorted dice and config tuples (reset per round)
         self._cached_my_dice = None
         self._cached_dice_raw = None
-        self._cached_config_key = None
-        self._cached_config = None
 
     def choose_action(self, view):
         # Cache sorted dice tuple (only recompute if hand changed)
@@ -52,14 +50,11 @@ class NashCFRAgent(Agent):
             self._cached_my_dice = tuple(sorted(my_dice_raw))
         my_dice = self._cached_my_dice
         
-        # Cache config-derived tuples
+        # Remaining dice counts change between rounds of a match even when
+        # the immutable GameConfig is unchanged. Use the current public counts.
         config = view.get("config")
-        if config is not self._cached_config:
-            self._cached_config = config
-            self._cached_config_key = (tuple(view["public"].dice_counts), tuple(config.faces))
-        
         last_bid = view["public"].last_bid
-        dice_counts, faces = self._cached_config_key
+        dice_counts, faces = tuple(view["public"].dice_counts), tuple(config.faces)
         total_dice = sum(dice_counts)
         
         # Info set key: (my_dice, last_bid_quantity, last_bid_face)
@@ -88,12 +83,14 @@ class NashCFRAgent(Agent):
             for _ in range(max_attempts):
                 chosen = random.choices(actions, weights=probs, k=1)[0]
                 if chosen == "call_liar":
-                    return CallLiarAction()
+                    if last_bid is not None:
+                        return CallLiarAction()
                 else:
                     q, f = chosen
                     candidate = Bid(q, f)
                     # Check if bid is valid
-                    if not self.is_bid_universally_impossible(candidate, total_dice, config):
+                    if (candidate.is_higher_than(last_bid) and
+                            not self.is_bid_universally_impossible(candidate, total_dice, config)):
                         return BidAction(candidate)
             # If all attempts failed, fall through to fallback
         

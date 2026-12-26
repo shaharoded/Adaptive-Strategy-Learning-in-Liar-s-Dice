@@ -6,6 +6,8 @@ Handles training of specialist PPO experts and the neural opponent classifier.
 """
 
 import os
+import random
+from dataclasses import replace
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -140,9 +142,14 @@ def collect_opponent_trajectories(
     player = RandomAgent()
     
     game_trajectories = []
+    rng = random.Random(game_config.rng_seed)
     
     for game_idx in range(num_games):
         opponent = opponent_cls()
+        match_seed = rng.randrange(2**63)
+        player.rng.seed(match_seed)
+        if isinstance(getattr(opponent, 'rng', None), random.Random):
+            opponent.rng.seed(match_seed + 1)
         
         # Alternate starting player
         if game_idx % 2 == 0:
@@ -156,7 +163,7 @@ def collect_opponent_trajectories(
         game_trajectory = []
         
         # Play match with dice elimination
-        engine = GameEngine(game_config)
+        engine = GameEngine(replace(game_config, rng_seed=match_seed))
         dice_counts = [game_config.total_dice, game_config.total_dice]
         
         while min(dice_counts) > 0:
@@ -516,6 +523,8 @@ def evaluate_specialist_experts(
     print("="*80 + "\n")
     
     results = {}
+    rng = random.Random(game_config.rng_seed)
+    match_seeds = [2**63 + rng.randrange(2**63) for _ in range(num_games)]
     
     for opp_name, opp_cls in opponent_classes.items():
         # Load specialist expert
@@ -532,6 +541,9 @@ def evaluate_specialist_experts(
         wins = 0
         for game_idx in range(num_games):
             opponent = opp_cls()
+            expert.reset()
+            if isinstance(getattr(opponent, 'rng', None), random.Random):
+                opponent.rng.seed(match_seeds[game_idx])
             
             # Alternate who goes first
             if game_idx % 2 == 0:
@@ -542,7 +554,7 @@ def evaluate_specialist_experts(
                 expert_player = 1
             
             # Play match with dice elimination
-            engine = GameEngine(game_config)
+            engine = GameEngine(replace(game_config, rng_seed=match_seeds[game_idx]))
             dice_counts = [game_config.total_dice, game_config.total_dice]
             
             while min(dice_counts) > 0:
@@ -555,11 +567,8 @@ def evaluate_specialist_experts(
                     view = engine.get_view(current_player)
                     action = agents[current_player].choose_action(view)
                     
-                    try:
-                        engine.apply_action(current_player, action)
-                    except Exception:
-                        winner = 1 - current_player
-                        break
+                    engine.apply_action(current_player, action)
+                    engine.pop_events()
                 
                 if engine.is_terminal():
                     round_loser = engine.state.public.loser

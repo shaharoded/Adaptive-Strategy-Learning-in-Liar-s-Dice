@@ -1,0 +1,7 @@
+opponent,condition,paired_games,original_local_win_rate,revised_local_win_rate,original_rounds,revised_rounds,original_invalid_rounds,revised_invalid_rounds,local_win_rate_change,original_invalid_round_rate,revised_invalid_round_rate
+gpt-4.1-mini,adaptive,50,1.0,0.28,268,340,62,0,-0.72,0.23134328358208955,0.0
+gpt-4.1-mini,bayesian,50,0.88,0.56,295,325,1,0,-0.31999999999999995,0.003389830508474576,0.0
+gpt-4.1-mini,generalist,50,1.0,0.1,277,352,72,0,-0.9,0.259927797833935,0.0
+gpt-4o-mini,adaptive,50,0.76,0.4,368,339,0,0,-0.36,0.0,0.0
+gpt-4o-mini,bayesian,50,0.9,0.52,338,313,0,0,-0.38,0.0,0.0
+gpt-4o-mini,generalist,50,0.84,0.22,345,366,0,0,-0.62,0.0,0.0

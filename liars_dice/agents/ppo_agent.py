@@ -71,6 +71,13 @@ class PPOAgent(Agent):
         
         # Initialize state
         self.encoder = HistoryObservationEncoder(total_dice=5, history_len=MODEL_CONFIG["history_length"])
+        # Older checkpoints retain the original observation encoding. New
+        # probability-augmented checkpoints identify themselves by input shape.
+        if self.model.observation_space.shape != self.encoder.shape:
+            self.encoder = HistoryObservationEncoder(total_dice=5, history_len=MODEL_CONFIG["history_length"],
+                                                     bid_probabilities=True)
+            if self.model.observation_space.shape != self.encoder.shape:
+                raise ValueError(f"Unsupported PPO observation space {self.model.observation_space.shape}")
         self.history_buffer = []
         self.last_round_idx = -1
         self.last_bid_on_table = None
@@ -96,7 +103,8 @@ class PPOAgent(Agent):
         opp_dice_count = sum(c for i, c in enumerate(public.dice_counts) if i != player_id)
         
         self.encoder.history_buffer = self.history_buffer
-        obs = self.encoder.encode(my_hand, my_dice_count, opp_dice_count)
+        obs = self.encoder.encode(my_hand, my_dice_count, opp_dice_count,
+                                  getattr(view.get("config"), "ones_wild", False))
         
         # First check if opponent bid is provably false
         config = view.get("config")
@@ -137,9 +145,8 @@ class PPOAgent(Agent):
             self.history_buffer = []
             self.last_round_idx = public.round_index
             self.last_bid_on_table = None
-            return
 
-        # Detect opponent bid
+        # Detect opponent bid, including an opening bid when playing second
         current_bid = public.last_bid
         if current_bid != self.last_bid_on_table and current_bid is not None:
             opp_action = BidAction(Bid(quantity=current_bid.quantity, face=current_bid.face))
@@ -168,21 +175,13 @@ class PPOAgent(Agent):
         
         public = view["public"]
         curr = public.last_bid
-        config = view.get("config")
         total_dice = sum(public.dice_counts)
         
         if curr is not None:
             mask[0] = True  # Call Liar always valid if bid exists
             
-        for q in range(1, max_qty + 1):
-            for f in range(1, 7):
-                idx = 1 + (q-1)*6 + (f-1)
-                if idx < n_actions:
-                    cand = Bid(q, f)
-                    if curr is None or cand.is_higher_than(curr):
-                        # Also check not universally impossible
-                        if not self.is_bid_universally_impossible(cand, total_dice, config):
-                            mask[idx] = True
+        first_bid = 1 if curr is None else (curr.quantity - 1) * 6 + curr.face + 1
+        mask[first_bid:1 + min(total_dice, max_qty) * 6] = True
         return mask
 
     def _decode_action(self, idx):

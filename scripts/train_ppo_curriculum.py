@@ -11,6 +11,8 @@ Usage:
 import os
 import sys
 import argparse
+import random
+from dataclasses import replace
 from pathlib import Path
 import numpy as np
 
@@ -53,12 +55,21 @@ def evaluate_agent_against_all(agent_path, game_config, num_games=100, additiona
         all_opponents.extend(additional_opponents)
     
     results = {}
+    # Reserve a separate seed range from the training environment, and reuse
+    # the same independently sampled dice seeds for every matchup.
+    rng = random.Random(game_config.rng_seed)
+    match_seeds = [2**63 + rng.randrange(2**63) for _ in range(num_games)]
     
     for opp_cls, opp_name in all_opponents:
         try:
             wins = 0
             for game_num in range(num_games):
                 opponent = opp_cls()
+                agent.reset()
+                if hasattr(opponent, 'reset'):
+                    opponent.reset()
+                if isinstance(getattr(opponent, 'rng', None), random.Random):
+                    opponent.rng.seed(match_seeds[game_num])
                 
                 # Alternate who goes first
                 if game_num % 2 == 0:
@@ -69,7 +80,7 @@ def evaluate_agent_against_all(agent_path, game_config, num_games=100, additiona
                     agent_player = 1
                 
                 # Run match with dice elimination
-                engine = GameEngine(game_config)
+                engine = GameEngine(replace(game_config, rng_seed=match_seeds[game_num]))
                 dice_counts = [game_config.total_dice, game_config.total_dice]
                 
                 while min(dice_counts) > 0:
@@ -84,12 +95,8 @@ def evaluate_agent_against_all(agent_path, game_config, num_games=100, additiona
                         view = engine.get_view(current_player)
                         action = agents[current_player].choose_action(view)
                         
-                        try:
-                            engine.apply_action(current_player, action)
-                        except Exception:
-                            # Error = other player wins
-                            winner = 1 - current_player
-                            break
+                        engine.apply_action(current_player, action)
+                        engine.pop_events()
                     
                     if engine.is_terminal():
                         round_loser = engine.state.public.loser

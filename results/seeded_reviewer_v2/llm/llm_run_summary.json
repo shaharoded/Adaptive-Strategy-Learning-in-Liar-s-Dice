@@ -1,0 +1,17 @@
+{
+  "matches": 450,
+  "matches_per_condition": 50,
+  "conditions": 9,
+  "completed": true,
+  "policy_win_rates": {
+    "adaptive": 0.92,
+    "bayesian": 0.92,
+    "generalist": 0.9266666666666666
+  },
+  "logged_requests": 4858,
+  "estimated_logged_cost_usd": 0.47723600000000005,
+  "unlogged_completed_matches": 32,
+  "unlogged_successful_requests": 460,
+  "invalid_rounds": 145,
+  "successful_llm_actions": 5173
+}

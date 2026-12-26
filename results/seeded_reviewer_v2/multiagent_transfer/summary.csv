@@ -1,0 +1,11 @@
+setting,agent,games,wins,win_rate,avg_turns
+3_heuristics,BayesianAgent,1000,980,0.98,23.842
+3_heuristics,ConservativeAgent,1000,20,0.02,19.627
+3_heuristics,ProbabilityMaxRaiseAgent,1000,0,0.0,5.778
+3_with_ppo,BayesianAgent,1000,458,0.458,25.2
+3_with_ppo,ConservativeAgent,1000,4,0.004,16.985
+3_with_ppo,GeneralistPPO,1000,538,0.538,26.441
+4_with_ppo,BayesianAgent,1000,459,0.459,31.256
+4_with_ppo,ConservativeAgent,1000,8,0.008,22.977
+4_with_ppo,GeneralistPPO,1000,533,0.533,32.359
+4_with_ppo,ProbabilityMaxRaiseAgent,1000,0,0.0,5.478

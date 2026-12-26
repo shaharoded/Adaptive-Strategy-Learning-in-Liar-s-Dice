@@ -1,0 +1,20 @@
+{
+  "seed": 48001,
+  "validation_seed": 81001,
+  "validation_games": 100,
+  "envs": 12,
+  "chunk_steps": 24576,
+  "easy_steps": 73728,
+  "medium_steps": 147456,
+  "hard_steps": 393216,
+  "target": 0.98,
+  "learning_rate": 0.0002,
+  "entropy": 0.008,
+  "train_games": 1000,
+  "epochs": 30,
+  "batch_size": 256,
+  "generalist_checkpoint": "liars_dice/agents/weights/ppo_seeded_generalist_v2.zip",
+  "library": "liars_dice/agents/weights/adaptive_seeded_v2",
+  "phase": "classifier",
+  "threads": 3
+}

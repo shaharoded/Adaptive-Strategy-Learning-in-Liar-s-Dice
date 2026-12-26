@@ -1,0 +1,4 @@
+condition,paired_games,original_local_win_rate,revised_local_win_rate,original_rounds,revised_rounds,original_invalid_rounds,revised_invalid_rounds,local_win_rate_change,original_invalid_round_rate,revised_invalid_round_rate
+adaptive,100,0.88,0.34,636,679,62,0,-0.54,0.09748427672955975,0.0
+bayesian,100,0.89,0.54,633,638,1,0,-0.35,0.001579778830963665,0.0
+generalist,100,0.92,0.16,622,718,72,0,-0.76,0.1157556270096463,0.0

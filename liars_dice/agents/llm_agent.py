@@ -35,7 +35,7 @@ class LLMAdversaryAgent(Agent):
     current game and prepends it to each prompt.  Call reset() between games to clear it.
     """
 
-    SYSTEM_PROMPT = (
+    GAME_RULES = (
         "You are playing Liar's Dice. Rules:\n"
         "- Each player holds secret dice (standard 6-sided).\n"
         "- Players alternate making bids about the TOTAL dice across both players.\n"
@@ -45,6 +45,10 @@ class LLMAdversaryAgent(Agent):
         "- Instead of bidding you may call LIAR to challenge the last bid.\n"
         "  If the bid is false the bidder loses; otherwise the caller loses.\n"
         "- Ones are NOT wild. Valid faces: 1 2 3 4 5 6.\n\n"
+    )
+
+    SYSTEM_PROMPT = (
+        GAME_RULES +
         "Reply with EXACTLY one of:\n"
         "  BID <quantity> <face>   — e.g. BID 3 4\n"
         "  CALL                    — challenge the last bid\n\n"
@@ -52,11 +56,13 @@ class LLMAdversaryAgent(Agent):
     )
 
     def __init__(self, client, model: str = "gpt-4o-mini",
-                 temperature: float = 0.7, verbose: bool = False):
+                 temperature: float = 0.7, verbose: bool = False,
+                 usage_callback=None):
         self._client        = client
         self._model         = model
         self._temperature   = temperature
         self._verbose       = verbose
+        self._usage_callback = usage_callback
         self._round_history: List[str] = []  # one compact line per completed round within the game
         self._total_calls   = 0
         # o1-o4 and gpt-5+ reject the temperature parameter entirely
@@ -89,6 +95,12 @@ class LLMAdversaryAgent(Agent):
 
     # ── internal helpers ───────────────────────────────────────────────────────
 
+    def _format_bid_history(self, view: dict) -> str:
+        return "\n".join(
+            f"  {i+1}. {b.quantity} × face {b.face}"
+            for i, b in enumerate(view["public"].bid_history)
+        ) or "  (no bids yet)"
+
     def _build_user_prompt(self, view: dict) -> str:
         """
         Purpose: Serialise the player view into a human-readable prompt.
@@ -113,10 +125,7 @@ class LLMAdversaryAgent(Agent):
             else f"{pub.last_bid.quantity} × face {pub.last_bid.face}"
         )
 
-        bid_lines = "\n".join(
-            f"  {i+1}. {b.quantity} × face {b.face}"
-            for i, b in enumerate(pub.bid_history)
-        ) or "  (no bids yet)"
+        bid_lines = self._format_bid_history(view)
 
         # Inter-round context block (empty string when memory is off)
         if self._round_history:
@@ -226,11 +235,28 @@ class LLMAdversaryAgent(Agent):
         resp = self._client.chat.completions.create(**api_params)
         raw  = resp.choices[0].message.content or ""
 
+        # Report usage before parsing so an invalid response is still counted.
+        self._report_usage(resp)
+
         if self._verbose:
             print(f"[LLMAdversaryAgent] prompt:\n{user_prompt}")
             print(f"[LLMAdversaryAgent] response: {raw!r}")
 
         return self._parse_response(raw, view)
+
+    def _report_usage(self, resp):
+        usage = getattr(resp, "usage", None)
+        if usage is not None and self._usage_callback is not None:
+            input_details = getattr(usage, "prompt_tokens_details", None)
+            output_details = getattr(usage, "completion_tokens_details", None)
+            self._usage_callback({
+                "response_id": getattr(resp, "id", ""),
+                "actual_model": getattr(resp, "model", self._model),
+                "input_tokens": getattr(usage, "prompt_tokens", 0),
+                "cached_input_tokens": getattr(input_details, "cached_tokens", 0) or 0,
+                "output_tokens": getattr(usage, "completion_tokens", 0),
+                "reasoning_tokens": getattr(output_details, "reasoning_tokens", 0) or 0,
+            })
 
     def reset(self):
         """Purpose: Clear all per-game state including inter-round memory."""

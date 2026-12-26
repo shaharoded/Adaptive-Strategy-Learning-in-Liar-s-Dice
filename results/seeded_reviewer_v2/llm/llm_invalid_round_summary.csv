@@ -1,0 +1,10 @@
+opponent,condition,matches,wins,win_rate,rounds,invalid_rounds,matches_with_invalid,invalid_round_fraction
+gpt-4.1-mini,adaptive,50,50,1.0,268,62,42,0.23134328358208955
+gpt-4.1-mini,bayesian,50,44,0.88,295,1,1,0.003389830508474576
+gpt-4.1-mini,generalist,50,50,1.0,277,72,43,0.259927797833935
+gpt-4o-mini,adaptive,50,38,0.76,368,0,0,0.0
+gpt-4o-mini,bayesian,50,45,0.9,338,0,0,0.0
+gpt-4o-mini,generalist,50,42,0.84,345,0,0,0.0
+gpt-5.4-nano,adaptive,50,50,1.0,313,4,3,0.012779552715654952
+gpt-5.4-nano,bayesian,50,49,0.98,319,1,1,0.003134796238244514
+gpt-5.4-nano,generalist,50,47,0.94,341,5,5,0.01466275659824047

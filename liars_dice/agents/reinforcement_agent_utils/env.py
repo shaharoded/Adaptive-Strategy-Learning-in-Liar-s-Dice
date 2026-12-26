@@ -1,12 +1,13 @@
 import gymnasium as gym
 import numpy as np
+import random
+from dataclasses import replace
 from gymnasium import spaces
 
 from liars_dice.core.engine import GameEngine, IllegalMoveError
 from liars_dice.core.config import GameConfig
 from liars_dice.core.bid import Bid
 from liars_dice.core.actions import CallLiarAction, BidAction
-from liars_dice.core.reward import get_reward
 from liars_dice.agents.reinforcement_agent_utils.encoder import HistoryObservationEncoder
 
 
@@ -36,7 +37,8 @@ class LiarsDiceGymEnv(gym.Env):
     """
     metadata = {"render_modes": ["human"], "render_fps": 4}
 
-    def __init__(self, game_config: GameConfig, opponent_agent_cls, randomize_position=True):
+    def __init__(self, game_config: GameConfig, opponent_agent_cls, randomize_position=True,
+                 bid_probabilities=False):
         """
         Args:
             game_config: Configuration object (dice count, etc).
@@ -50,7 +52,8 @@ class LiarsDiceGymEnv(gym.Env):
         self.randomize_position = randomize_position
         
         # Initialize the Encoder with History
-        self.encoder = HistoryObservationEncoder(game_config, history_len=10)
+        self.encoder = HistoryObservationEncoder(game_config, history_len=10,
+                                                 bid_probabilities=bid_probabilities)
         
         # --- Internal Game State ---
         self.engine = GameEngine(self.cfg)
@@ -89,7 +92,12 @@ class LiarsDiceGymEnv(gym.Env):
         4. Randomizes RL agent position (if enabled).
         5. If Opponent goes first, simulates until RL Agent's turn.
         """
+        # Seed the episode stream once, then draw a new engine seed for each
+        # match. An explicit Gymnasium reset seed reproduces the stream.
+        if seed is None and self._np_random is None:
+            seed = self.cfg.rng_seed
         super().reset(seed=seed)
+        episode_seed = int(self.np_random.integers(0, 2**63 - 1))
         
         # 1. Recreate opponent periodically (batched, not every episode)
         # This allows agent to learn from opponent patterns while maintaining diversity
@@ -111,10 +119,14 @@ class LiarsDiceGymEnv(gym.Env):
                 self.opponent.reset_for_new_episode()
         
         self.episodes_with_current_opponent += 1
+        if hasattr(self.opponent, 'reset'):
+            self.opponent.reset()
+        if isinstance(getattr(self.opponent, 'rng', None), random.Random):
+            self.opponent.rng.seed(int(self.np_random.integers(0, 2**63 - 1)))
         
         # 2. Randomize RL agent position (helps learn from both perspectives)
         if self.randomize_position:
-            self.rl_player_id = np.random.randint(0, 2)  # Randomly 0 or 1
+            self.rl_player_id = int(self.np_random.integers(0, 2))
         else:
             self.rl_player_id = 0
         
@@ -124,7 +136,7 @@ class LiarsDiceGymEnv(gym.Env):
         self.match_winner = None
         
         # 4. Reset Engine
-        self.engine = GameEngine(self.cfg) 
+        self.engine = GameEngine(replace(self.cfg, rng_seed=episode_seed))
         self._start_new_round_with_dice_counts()
         
         # 5. Reset Encoder History
@@ -262,27 +274,12 @@ class LiarsDiceGymEnv(gym.Env):
         return accumulated_reward
 
     def _process_events_and_rewards(self, last_action):
+        """Reward the round outcome, regardless of the truth of the bid.
+
+        The match-level win or loss bonus is added in step().
         """
-        Helper: Pops events from engine queue, calculates rewards using user's `get_reward`.
-        """
-        step_reward = 0.0
-        events = self.engine.pop_events()
-        
-        # We need the current view to calculate rewards (context)
-        view = self.engine.get_view(self.rl_player_id)
-        
-        for ev in events:
-            # We specifically ask: "What is the reward for the RL Player (id=0) given this event?"
-            r = get_reward(
-                event_type=ev.get('type'),
-                state=view, 
-                action=last_action, 
-                player=self.rl_player_id, # Always calculate reward for RL agent
-                public_state=self.engine.state.public,
-                event_details=ev  # Pass full event for extra info like was_true
-            )
-            step_reward += r
-        return step_reward
+        return sum((1.0 if event['winner'] == self.rl_player_id else -1.0
+                    for event in self.engine.pop_events() if event['type'] == 'RoundEnded'), 0.0)
 
     def _get_obs(self):
         """Delegates observation creation to the HistoryEncoder."""
@@ -301,7 +298,7 @@ class LiarsDiceGymEnv(gym.Env):
         public = view["public"]
         opp_dice_count = sum(c for i, c in enumerate(public.dice_counts) if i != self.rl_player_id)
         
-        return self.encoder.encode(hand_dict, my_dice_count, opp_dice_count)
+        return self.encoder.encode(hand_dict, my_dice_count, opp_dice_count, self.cfg.ones_wild)
 
     def _get_info(self):
         """Returns the Action Mask required by MaskablePPO."""
@@ -320,24 +317,19 @@ class LiarsDiceGymEnv(gym.Env):
         else:
             mask[0] = False # Invalid on very first turn
         
-        # 2. Bidding Validity
+        # Match the inference mask: only higher bids that do not exceed
+        # the number of dice still in play.
         current_bid = self.engine.state.public.last_bid
-        
-        # Iterate over all possible bids in action space
-        for q in range(1, self.max_bid_quantity + 1):
-            for f in range(1, 7):
-                idx = 1 + (q-1)*6 + (f-1)
-                
-                if idx < self.action_space.n:
-                    potential_bid = Bid(quantity=q, face=f)
-                    
-                    # Logic: Must be strictly greater than current bid
-                    if current_bid is None:
-                        mask[idx] = True
-                    elif potential_bid.is_higher_than(current_bid):
-                        mask[idx] = True
-                    else:
-                        mask[idx] = False
+        if current_bid is not None:
+            my_dice = self.engine.state.players[self.rl_player_id].private_dice
+            known_matches = sum(die == current_bid.face or
+                                (self.cfg.ones_wild and die == 1) for die in my_dice)
+            other_count = self.engine.state.players[1 - self.rl_player_id].num_dice
+            if known_matches + other_count < current_bid.quantity:
+                return mask
+        first_bid = 1 if current_bid is None else (current_bid.quantity - 1) * 6 + current_bid.face + 1
+        total_dice = sum(player.num_dice for player in self.engine.state.players)
+        mask[first_bid:1 + total_dice * 6] = True
         return mask
 
     def _decode_action(self, action_idx):

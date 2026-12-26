@@ -1,0 +1,209 @@
+{
+  "generalist": {
+    "path": "liars_dice\\agents\\weights\\ppo_seeded_generalist_v2.zip",
+    "sha256": "572e3b7ce562bfa96a45220370c6d984438f04a3f9cb31e9fbae9f4338f884b9"
+  },
+  "frozen_mccfr": {
+    "path": "liars_dice\\agents\\weights\\nash_cfr_policy.pkl",
+    "sha256": "3d110e78dc96242f622014f80046509daf734239a6a9894b91911e3554875dc5"
+  },
+  "classifier": {
+    "path": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\neural_classifier.pt",
+    "sha256": "c05ab2a29f7e89a4f714bc74490111570eaf03697c7baae0933a8c4fd9a9bfcc",
+    "types": 23,
+    "selected_epoch": 14,
+    "validation_accuracy": 0.569852153417613
+  },
+  "specialists": [
+    {
+      "type": "AggressiveAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_AggressiveAgent.zip",
+      "sha256": "d658751f4057ad03f94f98e497b8ebf4b8855bcaca7fa46fea20adfae69e8a92",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "AlternatorAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_AlternatorAgent.zip",
+      "sha256": "4f237a030481ac15d55d08d25776c792a636aecbefdd5c210d363ab5ed7fd49b",
+      "selected_steps": 98304,
+      "attempted_steps": 147456,
+      "validation_win_rate": 0.93
+    },
+    {
+      "type": "BayesianAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_BayesianAgent.zip",
+      "sha256": "3bc11e644916ce5dbaa69ec053f89878364454b66bb21dea7ac65eabf7882d78",
+      "selected_steps": 344064,
+      "attempted_steps": 393216,
+      "validation_win_rate": 0.77
+    },
+    {
+      "type": "BluffingAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_BluffingAgent.zip",
+      "sha256": "cf39b058abd1f53599e854b8052c16c7e10fac34dca13965f48bf579f288aca9",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 0.98
+    },
+    {
+      "type": "ChaoticAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ChaoticAgent.zip",
+      "sha256": "3b7d82429ba73f02db8a569327c1eedc9cb6ed98ec0fb70acbe1ccfac00392cb",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 0.99
+    },
+    {
+      "type": "ChaoticSafeAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ChaoticSafeAgent.zip",
+      "sha256": "10a15f41eee39009fbf4c52f7cb84223fdac0c13b4546fd498ddc2f59923e953",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "ChaoticUnsafeAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ChaoticUnsafeAgent.zip",
+      "sha256": "0cbd035ba8e8427ad0c83f8a35f614a68a2525fcd8770fff9e9943013dd76849",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "ConservativeAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ConservativeAgent.zip",
+      "sha256": "2a8b95417a2bc5b912888f9d9aad5354c3495a60eb1f9b6fedd7b4e25316cde0",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "CycleFaceAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_CycleFaceAgent.zip",
+      "sha256": "5e2c2049661b49b7eeaacfc922a469da2d4b3b81eace944823cbba8ac090bd8b",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "GeneralistPPO",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_GeneralistPPO.zip",
+      "sha256": "f54fbe4653b28ca8b955467b9c5d828a8bafd74b968ead8698f8a1f8da464742",
+      "selected_steps": 319488,
+      "attempted_steps": 319488,
+      "validation_win_rate": 0.98
+    },
+    {
+      "type": "MaxCountBidAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_MaxCountBidAgent.zip",
+      "sha256": "cbfd4c2345d9ee2e997d7e9c238a19e1a31014b03d5eb16a4f8dc682247135e6",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "MaxRaiseAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_MaxRaiseAgent.zip",
+      "sha256": "a5fc65266fe8dc860e7c5c30c87257047861ae3b93bbcdacc561f54a49a2bca2",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "MinRaiseAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_MinRaiseAgent.zip",
+      "sha256": "a689a4a4ee96c00d0d686d493449ec029bc3667088ba70dc073949a9b7e7b3d3",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "MirrorAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_MirrorAgent.zip",
+      "sha256": "e6e6ceec15e46053e00c9376ad5a2d26054b41005329e0907e6963eab6894aac",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "NashCFRAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_NashCFRAgent.zip",
+      "sha256": "761455355766f6d11d1d24cecf193f58192817993ff9107a2a5a1711dd01fa59",
+      "selected_steps": 368640,
+      "attempted_steps": 393216,
+      "validation_win_rate": 0.53
+    },
+    {
+      "type": "OnesAreWildAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_OnesAreWildAgent.zip",
+      "sha256": "a4ac39d52d0896588f908e775e4cf0f1faad996801586db1d40bdd098094d8d6",
+      "selected_steps": 49152,
+      "attempted_steps": 49152,
+      "validation_win_rate": 0.99
+    },
+    {
+      "type": "ParityAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ParityAgent.zip",
+      "sha256": "80fbdef4ca34c6cda3ba94e266e71e4f692c6c5df2f82c07208fe8bb9429bba6",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 0.99
+    },
+    {
+      "type": "ProbabilityMaxRaiseAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ProbabilityMaxRaiseAgent.zip",
+      "sha256": "0cf1e062fb7af6df07cecfc5c2b70e59c93a72bacd095ead6d4996f609a6d912",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "ProbabilityMinRaiseAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ProbabilityMinRaiseAgent.zip",
+      "sha256": "c289f984d8dd1819ff3cee20f0d5147fb0741422b107f719737ea873619b5fd9",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "RandomFaceAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_RandomFaceAgent.zip",
+      "sha256": "05ce52320a76e1fc3863c67059b32ffd70d9df1d95b79ff15a79a1e6673d9cf0",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "RandomThresholdAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_RandomThresholdAgent.zip",
+      "sha256": "4d23d05fb25c8b594e1643acd66cdeacd65e81416d9468da26118814946a8c79",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    },
+    {
+      "type": "SafeFaceAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_SafeFaceAgent.zip",
+      "sha256": "b759c043be09fa43b152309204542acc68d7098b19074e2f0fb20a735500fe23",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 0.98
+    },
+    {
+      "type": "ThresholdLiarAgent",
+      "checkpoint": "liars_dice\\agents\\weights\\adaptive_seeded_v2\\expert_ThresholdLiarAgent.zip",
+      "sha256": "979aec939c8a43bae1bfdb919ca24c24dd42859620cfc3f59f88ea308a4cef1a",
+      "selected_steps": 24576,
+      "attempted_steps": 24576,
+      "validation_win_rate": 1.0
+    }
+  ],
+  "evaluation_seeds": {
+    "training_validation": 81001,
+    "fixed_tournament": 93001,
+    "adaptive_matrix_unseen": 95001,
+    "latency": 98001
+  }
+}

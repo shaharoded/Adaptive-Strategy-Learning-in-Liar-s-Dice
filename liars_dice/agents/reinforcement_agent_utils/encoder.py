@@ -1,3 +1,5 @@
+from math import comb
+
 import numpy as np
 
 
@@ -19,7 +21,7 @@ class HistoryObservationEncoder:
     
     If History Length is 10, and each action is 4 floats, the history part is 40 floats.
     """
-    def __init__(self, game_config=None, total_dice=None, history_len=10):
+    def __init__(self, game_config=None, total_dice=None, history_len=10, bid_probabilities=False):
         # Support both game_config object and direct total_dice parameter
         if game_config is not None:
             self.max_dice = game_config.total_dice if hasattr(game_config, 'total_dice') else 5
@@ -42,6 +44,19 @@ class HistoryObservationEncoder:
         # 2. Game Context: 3 floats
         # 3. History: history_len * 4 features
         self.obs_dim = 6 + 3 + (self.history_len * 4)
+        self.bid_probabilities = bid_probabilities
+        if self.bid_probabilities:
+            self.obs_dim += self.max_bid_qty * 6 + 1
+            self._quantities = np.arange(1, self.max_bid_qty + 1)[:, None]
+            self._tails = {
+                probability: np.array([
+                    [sum(comb(n, k) * probability**k * (1 - probability)**(n - k)
+                         for k in range(required, n + 1))
+                     for required in range(self.max_bid_qty + 1)]
+                    for n in range(self.max_bid_qty + 1)
+                ], dtype=np.float32)
+                for probability in (1 / 6, 1 / 3)
+            }
         
         # Buffer to store the raw history of the current round
         self.history_buffer = []
@@ -73,7 +88,7 @@ class HistoryObservationEncoder:
         features = [is_me, is_bid, qty, face]
         self.history_buffer.append(features)
 
-    def encode(self, hand_dict, my_dice_count, opp_dice_count):
+    def encode(self, hand_dict, my_dice_count, opp_dice_count, ones_wild=False):
         """
         Generates the full numpy observation vector.
         Accepts generic counts to support both Training (God view) and Inference (Player view).
@@ -107,7 +122,27 @@ class HistoryObservationEncoder:
             
         hist_flat = hist_vec.flatten()
         
-        return np.concatenate([hand_vec, context_vec, hist_flat]).astype(np.float32)
+        parts = [hand_vec, context_vec, hist_flat]
+        if self.bid_probabilities:
+            # Prior probability that each potential bid is true, using only
+            # private dice and the public count of unknown fair dice.
+            known = np.array([hand_dict.get(face, 0) for face in range(1, 7)])
+            if ones_wild:
+                known[1:] += known[0]
+            required = np.clip(self._quantities - known, 0, self.max_bid_qty)
+            unknown = min(opp_dice_count, self.max_bid_qty)
+            probs = self._tails[1 / 6][unknown, required]
+            if ones_wild:
+                probs[:, 1:] = self._tails[1 / 3][unknown, required[:, 1:]]
+            last_probability = 0.0
+            if self.history_buffer and self.history_buffer[-1][1] == 1.0:
+                _, _, quantity, face = self.history_buffer[-1]
+                q = int(round(quantity * self.max_bid_qty))
+                f = int(round(face * 6))
+                if 1 <= q <= self.max_bid_qty and 1 <= f <= 6:
+                    last_probability = probs[q - 1, f - 1]
+            parts.extend([probs.ravel(), np.array([last_probability], dtype=np.float32)])
+        return np.concatenate(parts).astype(np.float32)
 
     @property
     def shape(self):
